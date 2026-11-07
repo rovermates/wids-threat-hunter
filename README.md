@@ -4,6 +4,8 @@
 
 Live detection and PCAP uploads are available in the dashboard. See [release notes](docs/release-v4.1.0.md) and [live requirements](docs/live-monitoring.md).
 
+**Before using live monitoring:** download and install [Wireshark/TShark](https://www.wireshark.org/download.html) and [Npcap](https://npcap.com/#download), following the [requirements and installation instructions](docs/live-monitoring.md#download-and-install-requirements). The trained model is already bundled; that guide also includes a recovery download if it is missing.
+
 **Live capture should use a separate Wi-Fi adapter.** Using your connected adapter can disconnect Wi-Fi and hide nearby networks. Stopping capture may not restore normal mode automatically; reconnect Wi-Fi or unplug/reconnect the USB adapter. PCAP uploads and replay do not change radio mode.
 
 A local research dashboard for analyzing Wi-Fi PCAP captures and AWID CSV files.

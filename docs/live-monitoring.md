@@ -1,5 +1,20 @@
 # Live passive monitoring — first implementation
 
+## Download and install requirements
+
+Install these requirements before using live monitoring on Windows:
+
+| Requirement | Official download | What to install |
+| --- | --- | --- |
+| Python 3.12 (64-bit) | [Python 3.12.10 for Windows](https://www.python.org/downloads/release/python-31210/) | Select the Windows 64-bit installer and include the Python launcher. |
+| TShark (Wireshark 4.4 or newer) | [Download Wireshark](https://www.wireshark.org/download.html) | Install Wireshark with its **TShark** component enabled. |
+| Npcap (Windows live capture) | [Download Npcap](https://npcap.com/#download) | Enable **Support raw 802.11 traffic (and monitor mode) for wireless adapters** during installation. If already installed, verify this option or rerun the installer. |
+| Trained model | [Download the bundled v4.1.0 model](https://raw.githubusercontent.com/rovermates/wids-threat-hunter/v4.1.0/backend/models/v7_error_reduction_final/trained_ensemble.joblib) | **Already included in the project; no separate installation or training is needed.** Download only to restore a missing model in the matching v4.1.0 project. Save it as `backend/models/v7_error_reduction_final/trained_ensemble.joblib`. |
+
+Download the [complete project release](https://github.com/rovermates/wids-threat-hunter/releases/tag/v4.1.0) first; the model file alone cannot run the application. After installing the requirements, run **setup.cmd**, then **start.cmd**. Open **Live monitoring** in the dashboard and select **Recheck requirements**.
+
+A **monitor-mode-capable Wi-Fi adapter and compatible driver** are also required; installing TShark and Npcap does not make an unsupported adapter compatible. Use a separate adapter for capture: monitor mode can disconnect the adapter carrying your internet connection. Npcap is not needed for saved-PCAP uploads or sample replay.
+
 The dashboard now has an independent live monitoring panel. Existing PCAP/CSV
 uploads, packet tables, exports and benchmark panels retain their previous roles.
 Live data is shown in the live panel, not mixed into an uploaded capture's results.
