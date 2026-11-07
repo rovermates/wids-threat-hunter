@@ -131,11 +131,18 @@ def _frame(records, source):
     first = {name: raw[name].str.split(",", n=1).str[0] for name in FIELDS}
     for alias, (name, dtype, low, high) in _NUMERIC.items():
         value = first[name].mask(first[name].eq(""), pd.NA)
+        # Some 802.11 dissector paths render the masked type/subtype as hex.
+        # Normalize only these enum fields; retain strict syntax/range validation.
+        if name in {"wlan.fc.type", "wlan.fc.subtype"}:
+            hexadecimal = value.str.fullmatch(r"0[xX][0-9a-fA-F]+", na=False)
+            value = value.copy()
+            value.loc[hexadecimal] = value.loc[hexadecimal].map(lambda v: str(int(v, 16)))
         invalid = value.notna() & ~value.str.fullmatch(r"-?[0-9]+", na=False)
         number = pd.to_numeric(value, errors="coerce")
         invalid |= value.notna() & (number.isna() | number.lt(low) | number.gt(high))
         if invalid.any():
-            raise PcapError(f"Invalid tshark field {name} at output row {int(invalid[invalid].index[0]) + 1}")
+            bad_index=invalid[invalid].index[0]
+            raise PcapError(f"Invalid tshark field {name} at output row {int(bad_index) + 1}: {str(value.loc[bad_index])[:40]!r}")
         raw[alias] = number.astype(dtype)
     if raw["packet_number"].isna().any():
         raise PcapError("Wi-Fi output lacks packet number")

@@ -1,5 +1,11 @@
 # WIDS Threat Hunter
 
+## v4.1.0 — Live monitoring
+
+Live detection and PCAP uploads are available in the dashboard. See [release notes](docs/release-v4.1.0.md) and [live requirements](docs/live-monitoring.md).
+
+**Live capture should use a separate Wi-Fi adapter.** Using your connected adapter can disconnect Wi-Fi and hide nearby networks. Stopping capture may not restore normal mode automatically; reconnect Wi-Fi or unplug/reconnect the USB adapter. PCAP uploads and replay do not change radio mode.
+
 A local research dashboard for analyzing Wi-Fi PCAP captures and AWID CSV files.
 Includes the FastAPI backend, React dashboard, trained rogue-advertisement model,
 a prebuilt frontend, and small test captures. No training or Node.js installation
@@ -69,7 +75,7 @@ rogue AP is made.
 
 Detection applies to **beacons and probe responses**. Other packets provide
 context and are marked not evaluated. Zero alerts does not prove a network safe.
-There is **no live Wi-Fi monitoring, router integration, or automatic mitigation**.
+A separate **live passive monitoring** panel and labelled PCAP replay are available. Live capture requires a compatible monitor-mode adapter/driver. Router integration and containment are not implemented. See [live monitoring](docs/live-monitoring.md).
 
 The active artifact is `backend/models/v7_error_reduction_final/trained_ensemble.joblib`.
 SHA256: `2eed9cb24f21fbb453f18ea11924712b15d66fac0e8e8ab1fd4fcd75cf7d66ac`.

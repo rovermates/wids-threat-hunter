@@ -6,6 +6,7 @@ import ThreatFeed from './components/ThreatFeed';
 import PacketAnalyzerTable from './components/PacketAnalyzerTable';
 import ModelPerformance from './components/ModelPerformance';
 import ThreatMitigation from './components/ThreatMitigation';
+import LiveMonitor from './components/LiveMonitor';
 
 const emptyFilters = { mac: '', attack_type: '', severity: '' };
 const TrafficChart = lazy(() => import('./components/TrafficChart'));
@@ -114,6 +115,7 @@ export default function App() {
       {actionError && <div className="notice error" role="alert"><AlertCircle size={17} /><span>{actionError}</span><button className="icon-button" aria-label="Dismiss error" onClick={() => setActionError(null)}><X size={16} /></button></div>}
       {(working || job?.status === 'completed') && <div className={`notice ${working ? '' : 'success'}`} role="status">{working ? <LoaderCircle size={16} className="spin" /> : <CheckCircle2 size={16} />}<span>{submitting ? 'Uploading capture…' : working ? `Processing ${job.filename} · ${count(job.processed_packets)} packets analyzed. Previous results remain visible.` : `Analysis complete · ${count(job.processed_packets)} packets processed.`}</span>{!working && <button className="icon-button" aria-label="Dismiss status" onClick={() => setJob(null)}><X size={16} /></button>}</div>}
       {!snapshot && !connectionError && <p className="loading-label" role="status">Loading dashboard…</p>}
+      <LiveMonitor />
       <DashboardOverview capture={capture} benchmark={model?.benchmark} />
       {snapshot?.metrics.needs_reanalysis && <div className="notice" role="status"><AlertCircle size={17} /><span>Saved capture results use an earlier model. Re-upload the capture to analyze it with the current detector.</span></div>}
       {model?.scope === 'ap_advertisements' && <p className="loading-label">Detection covers AP beacons and probe responses. Other frames provide context; no alert does not establish that a network is safe.</p>}

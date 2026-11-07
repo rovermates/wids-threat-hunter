@@ -17,6 +17,8 @@ from backend.dashboard.exports import create_export
 from backend.dashboard.rules import generate_rules
 from backend.dashboard.service import BusyError, DashboardService
 from backend.dashboard.store import AnalysisChanged
+from backend.live.service import LiveService
+from backend.live.routes import router as live_router
 
 
 class UploadLimitMiddleware:
@@ -54,13 +56,16 @@ def create_app(settings=None):
     @asynccontextmanager
     async def lifespan(application):
         application.state.service = DashboardService(settings)
+        application.state.live = LiveService(settings)
         try:
             yield
         finally:
+            application.state.live.close()
             application.state.service.close()
 
-    application = FastAPI(title="WIDS Threat Hunter", version="4.0.0", lifespan=lifespan)
+    application = FastAPI(title="WIDS Threat Hunter", version="4.1.0", lifespan=lifespan)
     application.add_middleware(UploadLimitMiddleware, limit=settings.max_upload_bytes + 64 * 1024)
+    application.include_router(live_router())
 
     @application.exception_handler(AnalysisChanged)
     async def analysis_changed(_, exc):
@@ -86,7 +91,7 @@ def create_app(settings=None):
             pcap_ready = False
         return {"status": "ok", "model_ready": service().model_info["ready"], "pcap_available": pcap_ready,
                 "max_upload_bytes": settings.max_upload_bytes, "max_packets": settings.max_packets,
-                "mode": "offline_capture", "active_job": service().active_job()}
+                "mode": "offline_capture", "live_monitoring_available": True, "active_job": service().active_job()}
 
     @application.post("/api/upload", status_code=202)
     def upload(file: UploadFile = File(...), variant: Optional[Literal["CLS", "ATK"]] = Form(None)):
